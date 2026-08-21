@@ -1,0 +1,138 @@
+@model IEnumerable<RecruitmentPlatform.Models.JobOffer>
+@{
+    ViewData["Title"] = "Find Your Dream Career";
+}
+
+<!-- Hero Banner -->
+<section class="hero-section text-center">
+    <div class="container py-4">
+        <h1 class="display-4 fw-bold mb-3">Connect With Top Creative & Tech Employers</h1>
+        <p class="lead text-white-50 max-w-700 mx-auto mb-4">Discover opportunities for Software Engineers, Video Editors, 3D Designers, and Game Developers.</p>
+        
+        <!-- Search Box -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-9">
+                <form asp-controller="JobOffer" asp-action="Index" method="get" class="p-2 bg-white rounded-pill shadow-lg d-flex flex-column flex-md-row gap-2">
+                    <div class="input-group border-0 flex-grow-1 px-3">
+                        <span class="input-group-text bg-transparent border-0"><i class="bi bi-search text-primary"></i></span>
+                        <input type="text" name="Keyword" class="form-control border-0 shadow-none" placeholder="Job title (e.g. Video Editor, 3D Artist, Game Dev, C#)...">
+                    </div>
+                    <div class="input-group border-0 flex-grow-1 px-3 border-start">
+                        <span class="input-group-text bg-transparent border-0"><i class="bi bi-geo-alt text-primary"></i></span>
+                        <input type="text" name="Location" class="form-control border-0 shadow-none" placeholder="Location or Remote">
+                    </div>
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 py-2 fw-semibold">
+                        Search Jobs
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Popular Category Quick Pills -->
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a asp-controller="JobOffer" asp-action="Index" asp-route-Keyword="Software" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="bi bi-code-slash me-1"></i> Software Engineering</a>
+            <a asp-controller="JobOffer" asp-action="Index" asp-route-Keyword="Video" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="bi bi-film me-1"></i> Video Editing</a>
+            <a asp-controller="JobOffer" asp-action="Index" asp-route-Keyword="3D" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="bi bi-box me-1"></i> 3D Design & Modeling</a>
+            <a asp-controller="JobOffer" asp-action="Index" asp-route-Keyword="Game" class="btn btn-sm btn-outline-light rounded-pill px-3"><i class="bi bi-controller me-1"></i> Game Development</a>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Bar -->
+<section class="bg-white py-4 shadow-sm border-bottom">
+    <div class="container">
+        <div class="row text-center gy-3">
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-primary mb-0">@ViewBag.TotalJobs+</h3>
+                <span class="text-muted small">Active Job Offers</span>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-primary mb-0">@ViewBag.TotalCompanies+</h3>
+                <span class="text-muted small">Verified Companies</span>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-primary mb-0">@ViewBag.TotalCandidates+</h3>
+                <span class="text-muted small">Registered Seekers</span>
+            </div>
+            <div class="col-md-3 col-6">
+                <h3 class="fw-bold text-primary mb-0">@ViewBag.TotalApplications+</h3>
+                <span class="text-muted small">Applications Sent</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Latest Jobs Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-navy mb-1">Latest Job Opportunities</h2>
+                <p class="text-muted mb-0">Handpicked roles added by hiring companies recently</p>
+            </div>
+            <a asp-controller="JobOffer" asp-action="Index" class="btn btn-outline-primary rounded-pill px-4">View All Jobs <i class="bi bi-arrow-right"></i></a>
+        </div>
+
+        <div class="row g-4">
+            @if (!Model.Any())
+            {
+                <div class="col-12 text-center py-5">
+                    <div class="card border-0 shadow-sm p-5">
+                        <i class="bi bi-briefcase text-muted fs-1 mb-2"></i>
+                        <h5 class="fw-bold text-navy">No job offers available at the moment</h5>
+                        <p class="text-muted small mb-0">Check back later or register as an Employer to publish the first job offer.</p>
+                    </div>
+                </div>
+            }
+            else
+            {
+                foreach (var job in Model)
+                {
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 border-0 shadow-sm card-hover p-3">
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-2">@job.ContractType</span>
+                                        <h5 class="card-title fw-bold text-navy mb-1">
+                                            <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none text-navy">@job.Title</a>
+                                        </h5>
+                                    <p class="text-muted small mb-0"><i class="bi bi-building me-1"></i> @job.Company?.CompanyName</p>
+                                </div>
+                                @if (!string.IsNullOrEmpty(job.Company?.LogoPath))
+                                {
+                                    <img src="@job.Company.LogoPath" alt="Logo" class="rounded border" style="width: 45px; height: 45px; object-fit: cover;" />
+                                }
+                                else
+                                {
+                                    <div class="rounded border bg-light d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 45px; height: 45px;">
+                                        @job.Company?.CompanyName.FirstOrDefault()
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="badge bg-light text-secondary border me-1"><i class="bi bi-geo-alt me-1"></i> @job.Location</span>
+                                <span class="badge bg-light text-secondary border"><i class="bi bi-laptop me-1"></i> @job.WorkMode</span>
+                            </div>
+
+                            @if (job.SalaryMin.HasValue || job.SalaryMax.HasValue)
+                            {
+                                <p class="text-success fw-semibold small mb-3">
+                                    <i class="bi bi-cash-stack me-1"></i>
+                                    $@job.SalaryMin?.ToString("N0") - $@job.SalaryMax?.ToString("N0") / year
+                                </p>
+                            }
+
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <span class="text-muted small"><i class="bi bi-clock me-1"></i> @job.CreatedAt.ToString("MMM dd")</span>
+                                <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Details</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,91 @@
+@model RecruitmentPlatform.Models.Candidate
+@{
+    ViewData["Title"] = "Candidate Profile - " + Model.User?.FirstName + " " + Model.User?.LastName;
+    int matchPercentage = ViewBag.MatchPercentage ?? 0;
+}
+
+<div class="container py-4">
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex align-items-start justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+                <div class="rounded-circle bg-navy text-white d-flex align-items-center justify-content-center fw-bold fs-3" style="width: 70px; height: 70px;">
+                    @Model.User?.FirstName.FirstOrDefault()@Model.User?.LastName.FirstOrDefault()
+                </div>
+                <div>
+                    <h3 class="fw-bold text-navy mb-0">@Model.User?.FirstName @Model.User?.LastName</h3>
+                    <p class="text-primary fw-semibold mb-1">@Model.ProfessionalTitle</p>
+                    <span class="text-muted small"><i class="bi bi-geo-alt me-1"></i> @Model.City, @Model.Country • @Model.YearsOfExperience Years Experience</span>
+                </div>
+            </div>
+
+            @if (matchPercentage > 0)
+            {
+                <div class="text-end">
+                    <span class="badge bg-success-subtle text-success border border-success px-3 py-2 fs-6 fw-bold">
+                        <i class="bi bi-stars"></i> @matchPercentage% Match with Job
+                    </span>
+                </div>
+            }
+        </div>
+
+        <hr />
+
+        <div class="row g-4">
+            <div class="col-md-8">
+                <h5 class="fw-bold text-navy">Biography</h5>
+                <p class="text-secondary">@Model.Biography</p>
+
+                <h5 class="fw-bold text-navy mt-4 mb-2">Skills</h5>
+                <div class="d-flex flex-wrap gap-2 mb-4">
+                    @foreach (var cs in Model.CandidateSkills)
+                    {
+                        <span class="badge bg-light text-navy border px-3 py-2 fs-6">@cs.Skill?.Name</span>
+                    }
+                </div>
+
+                <h5 class="fw-bold text-navy mt-4 mb-2">Education</h5>
+                @foreach (var edu in Model.Educations)
+                {
+                    <div class="mb-2">
+                        <h6 class="fw-bold mb-0">@edu.Degree - @edu.FieldOfStudy</h6>
+                        <small class="text-muted">@edu.Institution (@edu.StartDate.ToString("yyyy") - @(edu.EndDate.HasValue ? edu.EndDate.Value.ToString("yyyy") : "Present"))</small>
+                    </div>
+                }
+
+                <h5 class="fw-bold text-navy mt-4 mb-2">Work Experience</h5>
+                @foreach (var exp in Model.Experiences)
+                {
+                    <div class="mb-2">
+                        <h6 class="fw-bold mb-0">@exp.Position at @exp.CompanyName</h6>
+                        <small class="text-muted">@exp.StartDate.ToString("MMM yyyy") - @(exp.IsCurrent ? "Present" : exp.EndDate?.ToString("MMM yyyy"))</small>
+                    </div>
+                }
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 bg-light p-3">
+                    <h6 class="fw-bold mb-3">Contact Information</h6>
+                    <div class="mb-2 text-muted small"><i class="bi bi-envelope me-2 text-primary"></i> @Model.User?.Email</div>
+                    <div class="mb-2 text-muted small"><i class="bi bi-telephone me-2 text-primary"></i> @Model.User?.PhoneNumber</div>
+
+                    @if (!string.IsNullOrEmpty(Model.LinkedInUrl))
+                    {
+                        <div class="mb-2 small"><i class="bi bi-linkedin me-2 text-primary"></i> <a href="@Model.LinkedInUrl" target="_blank">LinkedIn Profile</a></div>
+                    }
+                    @if (!string.IsNullOrEmpty(Model.GitHubUrl))
+                    {
+                        <div class="mb-2 small"><i class="bi bi-github me-2 text-dark"></i> <a href="@Model.GitHubUrl" target="_blank">GitHub Profile</a></div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.CVFilePath))
+                    {
+                        <hr />
+                        <a asp-controller="Application" asp-action="DownloadCV" asp-route-filePath="@Model.CVFilePath" class="btn btn-danger w-100 fw-bold rounded-pill">
+                            <i class="bi bi-download me-1"></i> Download Full CV
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

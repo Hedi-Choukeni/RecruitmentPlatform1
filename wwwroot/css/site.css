@@ -1,0 +1,46 @@
+:root {
+    --primary-blue: #0d6efd;
+    --navy-bg: #0f172a;
+    --navy-card: #1e293b;
+    --light-bg: #f8fafc;
+    --text-dark: #334155;
+}
+
+body {
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    color: var(--text-dark);
+    background-color: var(--light-bg);
+}
+
+.bg-navy {
+    background-color: var(--navy-bg) !important;
+}
+
+.text-navy {
+    color: var(--navy-bg) !important;
+}
+
+.hero-section {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #ffffff;
+    padding: 80px 0;
+    border-bottom: 3px solid var(--primary-blue);
+}
+
+.card {
+    border-radius: 12px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-hover:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08) !important;
+}
+
+.badge-pending { background-color: #ffc107; color: #212529; }
+.badge-accepted { background-color: #198754; color: #fff; }
+.badge-rejected { background-color: #dc3545; color: #fff; }
+.badge-interview { background-color: #0dcaf5; color: #000; }
+.badge-cancelled { background-color: #6c757d; color: #fff; }
+
+.fs-7 { font-size: 0.75rem; }

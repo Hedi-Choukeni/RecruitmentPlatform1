@@ -1,0 +1,140 @@
+@model RecruitmentPlatform.ViewModels.RecruiterDashboardViewModel
+@{
+    ViewData["Title"] = "Recruiter Dashboard";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-navy mb-0">@Model.CompanyName Dashboard</h2>
+            <p class="text-muted mb-0">Overview of active postings, candidate pipeline, and interviews.</p>
+        </div>
+        <a asp-controller="Recruiter" asp-action="CreateJob" class="btn btn-primary rounded-pill px-4 fw-bold">+ Post New Job</a>
+    </div>
+
+    <!-- Overview Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-primary mb-1">@Model.TotalJobOffers</h3>
+                <span class="text-muted small">Total Job Offers</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-success mb-1">@Model.ActiveJobs</h3>
+                <span class="text-muted small">Active Postings</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-navy mb-1">@Model.TotalApplications</h3>
+                <span class="text-muted small">Total Applications</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-warning mb-1">@Model.PendingApplications</h3>
+                <span class="text-muted small">Pending Review</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold text-navy mb-3"><i class="bi bi-graph-up text-primary me-2"></i>Applications Monthly Growth</h5>
+                <canvas id="monthlyAppsChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4">
+                <h5 class="fw-bold text-navy mb-3"><i class="bi bi-pie-chart text-primary me-2"></i>Applications Status</h5>
+                <canvas id="statusPieChart" style="max-height: 280px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Interviews -->
+    <div class="card border-0 shadow-sm p-4">
+        <h5 class="fw-bold text-navy mb-3"><i class="bi bi-calendar-check text-primary me-2"></i>Upcoming Candidate Interviews</h5>
+        @if (!Model.UpcomingInterviews.Any())
+        {
+            <p class="text-muted small mb-0">No upcoming candidate interviews scheduled.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Job Offer</th>
+                            <th>Date & Time</th>
+                            <th>Location / Meeting URL</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var i in Model.UpcomingInterviews)
+                        {
+                            <tr>
+                                <td><strong>@i.Application?.Candidate?.User?.FirstName @i.Application?.Candidate?.User?.LastName</strong></td>
+                                <td>@i.Application?.JobOffer?.Title</td>
+                                <td><span class="text-primary font-weight-semibold">@i.InterviewDate.ToString("MMM dd, yyyy HH:mm")</span></td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(i.MeetingUrl))
+                                    {
+                                        <a href="@i.MeetingUrl" target="_blank" class="btn btn-sm btn-outline-primary">Join Meeting</a>
+                                    }
+                                    else
+                                    {
+                                        @i.Location
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Line Chart: Monthly Applications
+            const monthlyCtx = document.getElementById('monthlyAppsChart').getContext('2d');
+            new Chart(monthlyCtx, {
+                type: 'line',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyChartLabels)),
+                    datasets: [{
+                        label: 'Applications',
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.MonthlyChartData)),
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // Pie Chart: Applications Status
+            const statusCtx = document.getElementById('statusPieChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationsByStatus.Keys)),
+                    datasets: [{
+                        data: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.ApplicationsByStatus.Values)),
+                        backgroundColor: ['#ffc107', '#198754', '#dc3545', '#0dcaf5', '#6c757d']
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        });
+    </script>
+}

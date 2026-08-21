@@ -1,0 +1,98 @@
+@model RecruitmentPlatform.ViewModels.JobDetailViewModel
+@{
+    ViewData["Title"] = Model.JobOffer.Title;
+}
+
+<div class="container py-5">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex align-items-start justify-content-between mb-3">
+                    <div>
+                        <span class="badge bg-primary me-2">@Model.JobOffer.ContractType</span>
+                        <span class="badge bg-secondary me-2">@Model.JobOffer.WorkMode</span>
+                        @if (Model.MatchPercentage > 0 && User.IsInRole("Candidate"))
+                        {
+                            <span class="badge bg-success"><i class="bi bi-stars"></i> @Model.MatchPercentage% Match</span>
+                        }
+                        <h2 class="fw-bold text-navy mt-2 mb-1">@Model.JobOffer.Title</h2>
+                        <h5 class="text-muted"><i class="bi bi-building me-1"></i> @Model.JobOffer.Company?.CompanyName</h5>
+                    </div>
+
+                    @if (User.IsInRole("Candidate"))
+                    {
+                        <button class="btn btn-outline-danger rounded-circle btn-favorite-toggle p-2" data-job-id="@Model.JobOffer.Id">
+                            <i class="bi @(Model.IsFavorite ? "bi-bookmark-fill text-danger" : "bi-bookmark") fs-5"></i>
+                        </button>
+                    }
+                </div>
+
+                <hr />
+
+                <div class="row mb-4 text-muted small gy-2">
+                    <div class="col-sm-6"><i class="bi bi-geo-alt me-1 text-primary"></i> <strong>Location:</strong> @Model.JobOffer.Location</div>
+                    <div class="col-sm-6"><i class="bi bi-cash me-1 text-success"></i> <strong>Salary:</strong> $@Model.JobOffer.SalaryMin?.ToString("N0") - $@Model.JobOffer.SalaryMax?.ToString("N0")</div>
+                    <div class="col-sm-6"><i class="bi bi-briefcase me-1 text-info"></i> <strong>Experience:</strong> @Model.JobOffer.ExperienceRequired+ Years</div>
+                    <div class="col-sm-6"><i class="bi bi-calendar-event me-1 text-warning"></i> <strong>Posted:</strong> @Model.JobOffer.CreatedAt.ToString("MMM dd, yyyy")</div>
+                </div>
+
+                <h5 class="fw-bold text-navy mb-2">Description</h5>
+                <p class="text-secondary" style="white-space: pre-line;">@Model.JobOffer.Description</p>
+
+                @if (!string.IsNullOrEmpty(Model.JobOffer.Responsibilities))
+                {
+                    <h5 class="fw-bold text-navy mt-4 mb-2">Responsibilities</h5>
+                    <p class="text-secondary" style="white-space: pre-line;">@Model.JobOffer.Responsibilities</p>
+                }
+
+                @if (!string.IsNullOrEmpty(Model.JobOffer.Requirements))
+                {
+                    <h5 class="fw-bold text-navy mt-4 mb-2">Requirements</h5>
+                    <p class="text-secondary" style="white-space: pre-line;">@Model.JobOffer.Requirements</p>
+                }
+
+                @if (Model.JobOffer.JobOfferSkills != null && Model.JobOffer.JobOfferSkills.Any())
+                {
+                    <h5 class="fw-bold text-navy mt-4 mb-2">Required Skills</h5>
+                    <div class="d-flex flex-wrap gap-2 mb-4">
+                        @foreach (var js in Model.JobOffer.JobOfferSkills)
+                        {
+                            <span class="badge bg-light text-navy border px-3 py-2 fs-6">@js.Skill?.Name</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Sidebar CTA -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 sticky-top" style="top: 100px;">
+                <h5 class="fw-bold text-navy mb-3">Apply for this position</h5>
+
+                @if (Model.HasApplied)
+                {
+                    <div class="alert alert-info text-center mb-0">
+                        <i class="bi bi-check-circle-fill me-1"></i> Already Applied
+                        <div class="small fw-semibold mt-1">Status: @Model.ApplicationStatus</div>
+                    </div>
+                }
+                else if (User.IsInRole("Candidate"))
+                {
+                    <a asp-controller="Application" asp-action="Apply" asp-route-jobId="@Model.JobOffer.Id" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                        <i class="bi bi-send me-1"></i> Apply Now
+                    </a>
+                }
+                else if (!User.Identity!.IsAuthenticated)
+                {
+                    <a asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Url.Action("Details", "JobOffer", new { id = Model.JobOffer.Id })" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm">
+                        Log in to Apply
+                    </a>
+                }
+                else
+                {
+                    <p class="text-muted small mb-0 text-center">Log in as a Candidate to submit an application for this role.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,246 @@
+@model RecruitmentPlatform.ViewModels.CandidateProfileViewModel
+@{
+    ViewData["Title"] = "My Profile & CV";
+}
+
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <h4 class="fw-bold text-navy mb-3"><i class="bi bi-person text-primary me-2"></i>Personal & Professional Profile</h4>
+                
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" readonly />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="PhoneNumber" class="form-label"></label>
+                            <input asp-for="PhoneNumber" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ProfessionalTitle" class="form-label">Professional Title</label>
+                        <input asp-for="ProfessionalTitle" class="form-control" placeholder="e.g. Video Editor / 3D Generalist / Game Developer / Full Stack Engineer" />
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Biography" class="form-label">Biography / About Me</label>
+                        <textarea asp-for="Biography" class="form-control" rows="4" placeholder="Short introduction..."></textarea>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label"></label>
+                            <input asp-for="City" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Country" class="form-label"></label>
+                            <input asp-for="Country" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="YearsOfExperience" class="form-label">Experience (Years)</label>
+                            <input asp-for="YearsOfExperience" class="form-control" type="number" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Your Skills</label>
+                        <select name="SelectedSkillIds" class="form-select" multiple style="height: 120px;">
+                            @foreach (var s in Model.AvailableSkills)
+                            {
+                                <option value="@s.Id" selected="@(Model.SelectedSkillIds.Contains(s.Id))">@s.Name</option>
+                            }
+                        </select>
+                        <small class="text-muted">Hold Ctrl to select multiple skills.</small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label asp-for="LinkedInUrl" class="form-label"></label>
+                            <input asp-for="LinkedInUrl" class="form-control" placeholder="https://linkedin.com/in/username" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="GitHubUrl" class="form-label"></label>
+                            <input asp-for="GitHubUrl" class="form-control" placeholder="https://github.com/username" />
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Curriculum Vitae (CV)</label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingCVFilePath))
+                        {
+                            <div class="mb-2">
+                                <a href="@Model.ExistingCVFilePath" target="_blank" class="btn btn-sm btn-outline-danger"><i class="bi bi-file-earmark-pdf"></i> View Current CV</a>
+                            </div>
+                        }
+                        <input asp-for="CVFile" type="file" class="form-control" accept=".pdf,.doc,.docx" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Save Profile Changes</button>
+                </form>
+            </div>
+
+            <!-- Educations Section -->
+            <div class="card border-0 shadow-sm p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-navy mb-0"><i class="bi bi-mortarboard text-primary me-2"></i>Education</h5>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#addEduModal">+ Add Education</button>
+                </div>
+                @if (!Model.Educations.Any())
+                {
+                    <p class="text-muted small mb-0">No education records added yet.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var edu in Model.Educations)
+                        {
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-0">@edu.Degree - @edu.FieldOfStudy</h6>
+                                    <small class="text-muted">@edu.Institution (@edu.StartDate.ToString("yyyy") - @(edu.EndDate.HasValue ? edu.EndDate.Value.ToString("yyyy") : "Present"))</small>
+                                </div>
+                                <form asp-action="DeleteEducation" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@edu.Id" />
+                                    <button type="submit" class="btn btn-sm text-danger border-0"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            <!-- Experience Section -->
+            <div class="card border-0 shadow-sm p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-navy mb-0"><i class="bi bi-briefcase text-primary me-2"></i>Work Experience</h5>
+                    <button class="btn btn-sm btn-outline-primary rounded-pill" data-bs-toggle="modal" data-bs-target="#addExpModal">+ Add Experience</button>
+                </div>
+                @if (!Model.Experiences.Any())
+                {
+                    <p class="text-muted small mb-0">No work experience added yet.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var exp in Model.Experiences)
+                        {
+                            <div class="list-group-item px-0 py-2 d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h6 class="fw-bold mb-0">@exp.Position</h6>
+                                    <small class="text-muted">@exp.CompanyName (@exp.StartDate.ToString("MMM yyyy") - @(exp.IsCurrent ? "Present" : exp.EndDate?.ToString("MMM yyyy")))</small>
+                                </div>
+                                <form asp-action="DeleteExperience" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@exp.Id" />
+                                    <button type="submit" class="btn btn-sm text-danger border-0"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Education -->
+<div class="modal fade" id="addEduModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="AddEducation" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Education</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Institution</label>
+                        <input name="institution" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Degree</label>
+                        <input name="degree" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Field of Study</label>
+                        <input name="fieldOfStudy" class="form-control" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Start Date</label>
+                            <input name="startDate" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">End Date</label>
+                            <input name="endDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Education</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Add Experience -->
+<div class="modal fade" id="addExpModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form asp-action="AddExperience" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Experience</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Company Name</label>
+                        <input name="companyName" class="form-control" required />
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Position / Title</label>
+                        <input name="position" class="form-control" required />
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Start Date</label>
+                            <input name="startDate" type="date" class="form-control" required />
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">End Date</label>
+                            <input name="endDate" type="date" class="form-control" />
+                        </div>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input name="isCurrent" type="checkbox" value="true" class="form-check-input" id="isCurrentCheck" />
+                        <label class="form-check-label" for="isCurrentCheck">I currently work here</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Save Experience</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

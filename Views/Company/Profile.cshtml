@@ -1,0 +1,82 @@
+@model RecruitmentPlatform.ViewModels.CompanyProfileViewModel
+@{
+    ViewData["Title"] = "Company Profile";
+}
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg p-4">
+                <h3 class="fw-bold text-navy mb-1">Company Profile</h3>
+                <p class="text-muted mb-4">Manage your company branding and details displayed to candidates</p>
+
+                <form asp-action="Profile" method="post" enctype="multipart/form-data">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" asp-for="Id" />
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="CompanyName" class="form-label fw-semibold">Company Name *</label>
+                        <input asp-for="CompanyName" class="form-control" required />
+                        <span asp-validation-for="CompanyName" class="text-danger"></span>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Industry" class="form-label fw-semibold">Industry</label>
+                            <input asp-for="Industry" class="form-control" placeholder="e.g. Software Development" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Website" class="form-label fw-semibold">Website</label>
+                            <input asp-for="Website" class="form-control" placeholder="https://example.com" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="Email" class="form-label fw-semibold">Contact Email</label>
+                            <input asp-for="Email" class="form-control" />
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="Phone" class="form-label fw-semibold">Phone Number</label>
+                            <input asp-for="Phone" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label asp-for="Address" class="form-label fw-semibold">Address</label>
+                            <input asp-for="Address" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="City" class="form-label fw-semibold">City</label>
+                            <input asp-for="City" class="form-control" />
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="Country" class="form-label fw-semibold">Country</label>
+                            <input asp-for="Country" class="form-control" />
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Description" class="form-label fw-semibold">About Company</label>
+                        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Company Logo</label>
+                        @if (!string.IsNullOrEmpty(Model.ExistingLogoPath))
+                        {
+                            <div class="mb-2">
+                                <img src="@Model.ExistingLogoPath" alt="Logo" class="rounded border" style="height: 60px;" />
+                            </div>
+                        }
+                        <input asp-for="LogoFile" type="file" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary rounded-pill px-4 fw-bold">Update Company Info</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

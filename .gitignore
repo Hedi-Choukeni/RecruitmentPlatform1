@@ -1,0 +1,21 @@
+# Build files
+bin/
+obj/
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# User-specific files
+*.user
+*.suo
+
+# Local development
+appsettings.Development.json
+
+# Publish output
+publish/
+
+# OS files
+.DS_Store
+Thumbs.db

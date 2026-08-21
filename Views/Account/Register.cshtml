@@ -1,0 +1,72 @@
+@model RecruitmentPlatform.ViewModels.RegisterViewModel
+@{
+    ViewData["Title"] = "Register";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="card border-0 shadow-lg p-4">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-navy">Create your Account</h2>
+                    <p class="text-muted">Join thousands of candidate developers and top companies</p>
+                </div>
+
+                <form asp-action="Register" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">I want to register as a:</label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="Role" id="roleCandidate" value="Candidate" checked>
+                            <label class="btn btn-outline-primary py-2" for="roleCandidate"><i class="bi bi-person me-1"></i> Candidate / Job Seeker</label>
+
+                            <input type="radio" class="btn-check" name="Role" id="roleRecruiter" value="Recruiter">
+                            <label class="btn btn-outline-primary py-2" for="roleRecruiter"><i class="bi bi-building me-1"></i> Employer / Recruiter</label>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="FirstName" class="form-label"></label>
+                            <input asp-for="FirstName" class="form-control" placeholder="John" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label asp-for="LastName" class="form-label"></label>
+                            <input asp-for="LastName" class="form-control" placeholder="Doe" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Email" class="form-label"></label>
+                        <input asp-for="Email" class="form-control" placeholder="name@example.com" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Password" class="form-label"></label>
+                        <input asp-for="Password" class="form-control" placeholder="••••••••" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="ConfirmPassword" class="form-label"></label>
+                        <input asp-for="ConfirmPassword" class="form-control" placeholder="••••••••" />
+                        <span asp-validation-for="ConfirmPassword" class="text-danger"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 rounded-pill fw-bold shadow-sm mt-3">
+                        Create Account
+                    </button>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">Already have an account? <a asp-action="Login" class="text-primary fw-semibold">Log in here</a></p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

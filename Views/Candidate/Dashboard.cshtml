@@ -1,0 +1,110 @@
+@model RecruitmentPlatform.ViewModels.CandidateDashboardViewModel
+@{
+    ViewData["Title"] = "Candidate Dashboard";
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-navy mb-0">Welcome, @Model.CandidateName!</h2>
+            <p class="text-muted mb-0">Here is your job application overview and upcoming events.</p>
+        </div>
+        <a asp-controller="Candidate" asp-action="Profile" class="btn btn-outline-primary rounded-pill"><i class="bi bi-pencil me-1"></i> Edit Profile</a>
+    </div>
+
+    <!-- Profile completion bar -->
+    <div class="card border-0 shadow-sm p-3 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="fw-semibold text-navy"><i class="bi bi-person-badge text-primary me-2"></i>Profile Completion</span>
+            <span class="fw-bold text-primary">@Model.ProfileCompletionPercentage%</span>
+        </div>
+        <div class="progress" style="height: 10px;">
+            <div class="progress-bar bg-primary" role="progressbar" style="width: @Model.ProfileCompletionPercentage%;" aria-valuenow="@Model.ProfileCompletionPercentage" aria-valuemin="0" aria-valuemax="100"></div>
+        </div>
+    </div>
+
+    <!-- Key Metrics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-navy mb-1">@Model.TotalApplications</h3>
+                <span class="text-muted small">Total Applications</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-warning mb-1">@Model.PendingApplications</h3>
+                <span class="text-muted small">Pending Review</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-success mb-1">@Model.AcceptedApplications</h3>
+                <span class="text-muted small">Accepted</span>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm p-3 text-center card-hover">
+                <h3 class="fw-bold text-primary mb-1">@Model.FavoriteJobsCount</h3>
+                <span class="text-muted small">Saved Jobs</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Upcoming Interviews -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h5 class="fw-bold text-navy mb-3"><i class="bi bi-calendar-event text-primary me-2"></i>Upcoming Interviews</h5>
+                @if (!Model.UpcomingInterviews.Any())
+                {
+                    <p class="text-muted small">No scheduled interviews at this moment.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var item in Model.UpcomingInterviews)
+                        {
+                            <div class="list-group-item px-0 py-3">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="fw-bold mb-1">@item.Application?.JobOffer?.Title</h6>
+                                        <small class="text-muted"><i class="bi bi-building"></i> @item.Application?.JobOffer?.Company?.CompanyName</small>
+                                        <div class="text-primary small mt-1"><i class="bi bi-clock me-1"></i> @item.InterviewDate.ToString("MMM dd, yyyy HH:mm")</div>
+                                    </div>
+                                    <span class="badge bg-info text-dark">Scheduled</span>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Recent Notifications -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm p-4 h-100">
+                <h5 class="fw-bold text-navy mb-3"><i class="bi bi-bell text-primary me-2"></i>Recent Notifications</h5>
+                @if (!Model.RecentNotifications.Any())
+                {
+                    <p class="text-muted small">No notifications yet.</p>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var n in Model.RecentNotifications)
+                        {
+                            <div class="list-group-item px-0 py-2">
+                                <div class="d-flex justify-content-between">
+                                    <strong class="small">@n.Title</strong>
+                                    <span class="text-muted fs-7">@n.CreatedAt.ToString("MMM dd")</span>
+                                </div>
+                                <p class="text-secondary small mb-0">@n.Message</p>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

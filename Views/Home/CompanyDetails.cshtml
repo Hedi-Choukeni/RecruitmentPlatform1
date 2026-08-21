@@ -1,0 +1,71 @@
+@model RecruitmentPlatform.Models.Company
+@{
+    ViewData["Title"] = Model.CompanyName;
+}
+
+<div class="container py-5">
+    <div class="card border-0 shadow-sm p-4 mb-4">
+        <div class="d-flex align-items-center gap-4">
+            @if (!string.IsNullOrEmpty(Model.LogoPath))
+            {
+                <img src="@Model.LogoPath" alt="Logo" class="rounded border p-1" style="width: 90px; height: 90px; object-fit: cover;" />
+            }
+            else
+            {
+                <div class="rounded border bg-light d-flex align-items-center justify-content-center text-primary fw-bold fs-1" style="width: 90px; height: 90px;">
+                    @Model.CompanyName.FirstOrDefault()
+                </div>
+            }
+
+            <div>
+                <h2 class="fw-bold text-navy mb-1">
+                    @Model.CompanyName
+                    @if (Model.IsVerified)
+                    {
+                        <i class="bi bi-patch-check-fill text-primary ms-1" title="Verified Employer"></i>
+                    }
+                </h2>
+                <p class="text-muted mb-1"><i class="bi bi-building me-1"></i> @Model.Industry • <i class="bi bi-geo-alt me-1"></i> @Model.City, @Model.Country</p>
+                @if (!string.IsNullOrEmpty(Model.Website))
+                {
+                    <a href="@Model.Website" target="_blank" class="small text-decoration-none"><i class="bi bi-globe me-1"></i> @Model.Website</a>
+                }
+            </div>
+        </div>
+
+        <hr class="my-4" />
+
+        <h5 class="fw-bold text-navy">About Company</h5>
+        <p class="text-secondary" style="white-space: pre-line;">@Model.Description</p>
+    </div>
+
+    <h4 class="fw-bold text-navy mb-3">Open Positions at @Model.CompanyName (@Model.JobOffers.Count)</h4>
+    <div class="row g-3">
+        @if (!Model.JobOffers.Any())
+        {
+            <div class="col-12 text-muted">No open job positions available at this moment.</div>
+        }
+        else
+        {
+            foreach (var job in Model.JobOffers)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm card-hover p-3">
+                        <div class="card-body d-flex flex-column">
+                            <span class="badge bg-primary-subtle text-primary fw-semibold px-2 py-1 mb-2 align-self-start">@job.ContractType</span>
+                            <h5 class="card-title fw-bold text-navy mb-1">
+                                <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none text-navy">@job.Title</a>
+                            </h5>
+                            <p class="text-muted small mb-2"><i class="bi bi-geo-alt me-1"></i> @job.Location (@job.WorkMode)</p>
+                            
+                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                <span class="text-muted small">@job.CreatedAt.ToString("MMM dd")</span>
+                                <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Job</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+</div>

@@ -1,0 +1,140 @@
+@model IEnumerable<RecruitmentPlatform.Models.Application>
+@{
+    ViewData["Title"] = "Candidate Applications";
+    var companyJobs = ViewBag.CompanyJobs as List<RecruitmentPlatform.Models.JobOffer> ?? new List<RecruitmentPlatform.Models.JobOffer>();
+    int? selectedJobId = ViewBag.SelectedJobId as int?;
+}
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 class="fw-bold text-navy mb-0"><i class="bi bi-file-earmark-person text-primary me-2"></i>Applications Received</h3>
+
+        <!-- Filter by Job -->
+        <form asp-action="Applications" method="get" class="d-flex gap-2">
+            <select name="jobId" class="form-select form-select-sm" onchange="this.form.submit()">
+                <option value="">All Job Postings</option>
+                @foreach (var job in companyJobs)
+                {
+                    <option value="@job.Id" selected="@(selectedJobId == job.Id)">@job.Title</option>
+                }
+            </select>
+        </form>
+    </div>
+
+    <div class="card border-0 shadow-sm p-3">
+        <div class="table-responsive overflow-visible">
+            <table class="table align-middle table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Job Title</th>
+                        <th>Applied Date</th>
+                        <th>CV</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No applications received yet.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var app in Model)
+                        {
+                            string badgeClass = app.Status switch
+                            {
+                                RecruitmentPlatform.Models.ApplicationStatus.Pending => "badge-pending",
+                                RecruitmentPlatform.Models.ApplicationStatus.Accepted => "badge-accepted",
+                                RecruitmentPlatform.Models.ApplicationStatus.Rejected => "badge-rejected",
+                                RecruitmentPlatform.Models.ApplicationStatus.Interview => "badge-interview",
+                                RecruitmentPlatform.Models.ApplicationStatus.Cancelled => "badge-cancelled",
+                                _ => "bg-secondary"
+                            };
+
+                            <tr>
+                                <td>
+                                    <a asp-action="CandidateProfile" asp-route-id="@app.CandidateId" asp-route-jobId="@app.JobOfferId" class="fw-bold text-navy text-decoration-none">
+                                        @app.Candidate?.User?.FirstName @app.Candidate?.User?.LastName
+                                    </a>
+                                    <div class="text-muted small">@app.Candidate?.ProfessionalTitle</div>
+                                </td>
+                                <td>@app.JobOffer?.Title</td>
+                                <td>@app.AppliedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(app.CVFilePath))
+                                    {
+                                        <a asp-controller="Application" asp-action="DownloadCV" asp-route-filePath="@app.CVFilePath" class="btn btn-sm btn-outline-danger">
+                                            <i class="bi bi-download"></i> Download CV
+                                        </a>
+                                    }
+                                </td>
+                                <td><span class="badge @badgeClass fs-7 px-3 py-2">@app.Status</span></td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        <form asp-action="UpdateApplicationStatus" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="applicationId" value="@app.Id" />
+                                            <input type="hidden" name="status" value="Accepted" />
+                                            <button type="submit" class="btn btn-sm btn-outline-success" title="Accept Candidate"><i class="bi bi-check-lg"></i></button>
+                                        </form>
+                                        <form asp-action="UpdateApplicationStatus" method="post" class="d-inline">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="applicationId" value="@app.Id" />
+                                            <input type="hidden" name="status" value="Rejected" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Reject Candidate"><i class="bi bi-x-lg"></i></button>
+                                        </form>
+                                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#scheduleModal-@app.Id" title="Schedule Interview">
+                                            <i class="bi bi-calendar-event"></i>
+                                        </button>
+                                    </div>
+
+                                    <!-- Interview Modal -->
+                                    <div class="modal fade" id="scheduleModal-@app.Id" tabindex="-1" aria-hidden="true">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content text-start">
+                                                <form asp-controller="Interview" asp-action="Schedule" method="post">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="applicationId" value="@app.Id" />
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title">Schedule Interview for @app.Candidate?.User?.FirstName</h5>
+                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-semibold">Interview Date & Time</label>
+                                                            <input type="datetime-local" name="interviewDate" class="form-control" required />
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-semibold">Location / Office</label>
+                                                            <input type="text" name="location" class="form-control" placeholder="e.g. Tunis HQ - Room 3" />
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-semibold">Online Meeting Link (Google Meet / Teams)</label>
+                                                            <input type="url" name="meetingUrl" class="form-control" placeholder="https://meet.google.com/xyz" />
+                                                        </div>
+                                                        <div class="mb-3">
+                                                            <label class="form-label fw-semibold">Notes for Candidate</label>
+                                                            <textarea name="notes" class="form-control" rows="3"></textarea>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                                        <button type="submit" class="btn btn-primary fw-bold">Send Interview Invite</button>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
