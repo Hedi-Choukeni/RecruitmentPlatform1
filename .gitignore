@@ -2,19 +2,40 @@
 bin/
 obj/
 
-# Visual Studio / VS Code
+# Visual Studio / VS Code / Rider
 .vs/
 .vscode/
+.idea/
 
-# User-specific files
+# User-specific files & secrets
 *.user
+*.userosscache
 *.suo
-
-# Local development
 appsettings.Development.json
+appsettings.Production.json
+appsettings.Local.json
+*.local.json
 
-# Publish output
+# Database & SQLite files
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.mdf
+*.ldf
+
+# Publish output & tests
 publish/
+publish_test/
+out/
+
+# Uploaded user files (keep directory structure, exclude uploaded files)
+wwwroot/uploads/profiles/*
+!wwwroot/uploads/profiles/.gitkeep
+wwwroot/uploads/companies/*
+!wwwroot/uploads/companies/.gitkeep
+wwwroot/uploads/cvs/*
+!wwwroot/uploads/cvs/.gitkeep
 
 # OS files
 .DS_Store

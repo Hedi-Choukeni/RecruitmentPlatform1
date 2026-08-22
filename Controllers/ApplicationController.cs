@@ -16,17 +16,20 @@ namespace RecruitmentPlatform.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly IFileService _fileService;
         private readonly INotificationService _notificationService;
+        private readonly IWebHostEnvironment _environment;
 
         public ApplicationController(
             ApplicationDbContext context,
             UserManager<ApplicationUser> userManager,
             IFileService fileService,
-            INotificationService notificationService)
+            INotificationService notificationService,
+            IWebHostEnvironment environment)
         {
             _context = context;
             _userManager = userManager;
             _fileService = fileService;
             _notificationService = notificationService;
+            _environment = environment;
         }
 
         // GET: Application/Apply/5
@@ -198,7 +201,8 @@ namespace RecruitmentPlatform.Controllers
         {
             if (string.IsNullOrEmpty(filePath)) return NotFound();
 
-            var fullPath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", filePath.TrimStart('/').TrimStart('\\'));
+            var webRoot = _environment.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            var fullPath = Path.Combine(webRoot, filePath.TrimStart('/').TrimStart('\\'));
             if (!System.IO.File.Exists(fullPath)) return NotFound();
 
             var memory = new MemoryStream();

@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RecruitmentPlatform.Data;
@@ -6,6 +7,13 @@ using RecruitmentPlatform.Services.Implementations;
 using RecruitmentPlatform.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Cloud PaaS (Railway, Render, Heroku) dynamic port binding
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -36,6 +44,14 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.ExpireTimeSpan = TimeSpan.FromHours(24);
 });
 
+// Configure Forwarded Headers for reverse proxies (Railway, Render, Azure, Nginx)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // Custom Services Injection
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IMatchingService, MatchingService>();
@@ -45,8 +61,11 @@ builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// Ensure upload directories exist
-var webRoot = app.Services.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+app.UseForwardedHeaders();
+
+// Ensure upload directories exist safely
+var env = app.Services.GetRequiredService<IWebHostEnvironment>();
+var webRoot = env.WebRootPath ?? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
 Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "profiles"));
 Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "companies"));
 Directory.CreateDirectory(Path.Combine(webRoot, "uploads", "cvs"));
@@ -57,10 +76,19 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Home/Error");
     app.UseHsts();
 }
+else
+{
+    app.UseDeveloperExceptionPage();
+}
 
 app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
 
-app.UseHttpsRedirection();
+// In production containers behind SSL-terminating proxies, avoid redirect loops
+if (app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
+
 app.UseStaticFiles(new StaticFileOptions
 {
     OnPrepareResponse = ctx =>
@@ -90,7 +118,7 @@ try
 catch (Exception ex)
 {
     var logger = app.Services.GetRequiredService<ILogger<Program>>();
-    logger.LogError(ex, "An error occurred while seeding the database.");
+    logger.LogError(ex, "An error occurred while initializing or seeding the database.");
 }
 
 app.Run();

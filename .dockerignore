@@ -1,0 +1,15 @@
+**/.git
+**/.gitignore
+**/.vs
+**/.vscode
+**/bin
+**/obj
+**/publish
+**/publish_test
+**/*.user
+**/*.suo
+appsettings.Development.json
+appsettings.Local.json
+*.db
+*.mdf
+*.ldf

@@ -43,8 +43,12 @@ namespace RecruitmentPlatform.Data
                     CreatedAt = DateTime.UtcNow
                 };
 
-                // IMPORTANT: Change this password before first deployment!
-                var result = await userManager.CreateAsync(adminUser, "Admin@1234");
+                var config = scope.ServiceProvider.GetRequiredService<IConfiguration>();
+                var adminPassword = config["ADMIN_SEED_PASSWORD"] 
+                    ?? Environment.GetEnvironmentVariable("ADMIN_SEED_PASSWORD") 
+                    ?? "Admin@1234";
+
+                var result = await userManager.CreateAsync(adminUser, adminPassword);
                 if (result.Succeeded)
                 {
                     await userManager.AddToRoleAsync(adminUser, "Admin");
