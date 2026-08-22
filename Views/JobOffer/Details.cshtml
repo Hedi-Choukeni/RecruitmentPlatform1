@@ -31,7 +31,7 @@
 
                 <div class="row mb-4 text-muted small gy-2">
                     <div class="col-sm-6"><i class="bi bi-geo-alt me-1 text-primary"></i> <strong>Location:</strong> @Model.JobOffer.Location</div>
-                    <div class="col-sm-6"><i class="bi bi-cash me-1 text-success"></i> <strong>Salary:</strong> $@Model.JobOffer.SalaryMin?.ToString("N0") - $@Model.JobOffer.SalaryMax?.ToString("N0")</div>
+                    <div class="col-sm-6"><i class="bi bi-cash me-1 text-success"></i> <strong>Salary:</strong> @(Model.JobOffer.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@Model.JobOffer.SalaryMin?.ToString("N0") - @(Model.JobOffer.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@Model.JobOffer.SalaryMax?.ToString("N0")</div>
                     <div class="col-sm-6"><i class="bi bi-briefcase me-1 text-info"></i> <strong>Experience:</strong> @Model.JobOffer.ExperienceRequired+ Years</div>
                     <div class="col-sm-6"><i class="bi bi-calendar-event me-1 text-warning"></i> <strong>Posted:</strong> @Model.JobOffer.CreatedAt.ToString("MMM dd, yyyy")</div>
                 </div>

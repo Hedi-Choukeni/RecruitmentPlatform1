@@ -111,7 +111,7 @@
                                         <div><i class="bi bi-geo-alt me-1"></i> @job.Location (@job.WorkMode)</div>
                                         @if (job.SalaryMin.HasValue || job.SalaryMax.HasValue)
                                         {
-                                            <div class="text-success font-weight-semibold"><i class="bi bi-cash me-1"></i> $@job.SalaryMin?.ToString("N0") - $@job.SalaryMax?.ToString("N0")</div>
+                                            <div class="text-success font-weight-semibold"><i class="bi bi-cash me-1"></i> @(job.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@job.SalaryMin?.ToString("N0") - @(job.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@job.SalaryMax?.ToString("N0")</div>
                                         }
                                     </div>
 

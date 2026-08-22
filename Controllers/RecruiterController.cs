@@ -166,6 +166,7 @@ namespace RecruitmentPlatform.Controllers
                 WorkMode = model.WorkMode,
                 SalaryMin = model.SalaryMin,
                 SalaryMax = model.SalaryMax,
+                Currency = model.Currency,
                 ExperienceRequired = model.ExperienceRequired,
                 ExpirationDate = model.ExpirationDate,
                 CreatedAt = DateTime.UtcNow,
@@ -214,6 +215,7 @@ namespace RecruitmentPlatform.Controllers
                 WorkMode = job.WorkMode,
                 SalaryMin = job.SalaryMin,
                 SalaryMax = job.SalaryMax,
+                Currency = job.Currency,
                 ExperienceRequired = job.ExperienceRequired,
                 ExpirationDate = job.ExpirationDate,
                 SelectedSkillIds = job.JobOfferSkills.Select(js => js.SkillId).ToList(),
@@ -253,6 +255,7 @@ namespace RecruitmentPlatform.Controllers
             job.WorkMode = model.WorkMode;
             job.SalaryMin = model.SalaryMin;
             job.SalaryMax = model.SalaryMax;
+            job.Currency = model.Currency;
             job.ExperienceRequired = model.ExperienceRequired;
             job.ExpirationDate = model.ExpirationDate;
 

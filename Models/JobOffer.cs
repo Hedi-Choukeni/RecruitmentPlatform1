@@ -19,6 +19,12 @@ namespace RecruitmentPlatform.Models
         Hybrid
     }
 
+    public enum Currency
+    {
+        USD,
+        TND
+    }
+
     public class JobOffer
     {
         public int Id { get; set; }
@@ -43,6 +49,7 @@ namespace RecruitmentPlatform.Models
 
         public decimal? SalaryMin { get; set; }
         public decimal? SalaryMax { get; set; }
+        public Currency Currency { get; set; } = Currency.USD;
         public int ExperienceRequired { get; set; } = 0;
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

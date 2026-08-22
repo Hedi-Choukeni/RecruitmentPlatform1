@@ -11,10 +11,9 @@ document.addEventListener('DOMContentLoaded', function () {
             fetch('/Favorite/Toggle', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'RequestVerificationToken': token
+                    'Content-Type': 'application/x-www-form-urlencoded'
                 },
-                body: `jobId=${jobId}`
+                body: `jobId=${encodeURIComponent(jobId)}&__RequestVerificationToken=${encodeURIComponent(token)}`
             })
             .then(res => res.json())
             .then(data => {

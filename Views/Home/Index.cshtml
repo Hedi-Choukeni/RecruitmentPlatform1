@@ -97,42 +97,42 @@
                                         <h5 class="card-title fw-bold text-navy mb-1">
                                             <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="text-decoration-none text-navy">@job.Title</a>
                                         </h5>
-                                    <p class="text-muted small mb-0"><i class="bi bi-building me-1"></i> @job.Company?.CompanyName</p>
-                                </div>
-                                @if (!string.IsNullOrEmpty(job.Company?.LogoPath))
-                                {
-                                    <img src="@job.Company.LogoPath" alt="Logo" class="rounded border" style="width: 45px; height: 45px; object-fit: cover;" />
-                                }
-                                else
-                                {
-                                    <div class="rounded border bg-light d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 45px; height: 45px;">
-                                        @job.Company?.CompanyName.FirstOrDefault()
+                                        <p class="text-muted small mb-0"><i class="bi bi-building me-1"></i> @job.Company?.CompanyName</p>
                                     </div>
+                                    @if (!string.IsNullOrEmpty(job.Company?.LogoPath))
+                                    {
+                                        <img src="@job.Company.LogoPath" alt="Logo" class="rounded border" style="width: 45px; height: 45px; object-fit: cover;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="rounded border bg-light d-flex align-items-center justify-content-center text-primary fw-bold" style="width: 45px; height: 45px;">
+                                            @job.Company?.CompanyName.FirstOrDefault()
+                                        </div>
+                                    }
+                                </div>
+
+                                <div class="mb-3">
+                                    <span class="badge bg-light text-secondary border me-1"><i class="bi bi-geo-alt me-1"></i> @job.Location</span>
+                                    <span class="badge bg-light text-secondary border"><i class="bi bi-laptop me-1"></i> @job.WorkMode</span>
+                                </div>
+
+                                @if (job.SalaryMin.HasValue || job.SalaryMax.HasValue)
+                                {
+                                    <p class="text-success fw-semibold small mb-3">
+                                        <i class="bi bi-cash-stack me-1"></i>
+                                        @(job.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@job.SalaryMin?.ToString("N0") - @(job.Currency == RecruitmentPlatform.Models.Currency.USD ? "$" : "TND")@job.SalaryMax?.ToString("N0") / year
+                                    </p>
                                 }
-                            </div>
 
-                            <div class="mb-3">
-                                <span class="badge bg-light text-secondary border me-1"><i class="bi bi-geo-alt me-1"></i> @job.Location</span>
-                                <span class="badge bg-light text-secondary border"><i class="bi bi-laptop me-1"></i> @job.WorkMode</span>
-                            </div>
-
-                            @if (job.SalaryMin.HasValue || job.SalaryMax.HasValue)
-                            {
-                                <p class="text-success fw-semibold small mb-3">
-                                    <i class="bi bi-cash-stack me-1"></i>
-                                    $@job.SalaryMin?.ToString("N0") - $@job.SalaryMax?.ToString("N0") / year
-                                </p>
-                            }
-
-                            <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
-                                <span class="text-muted small"><i class="bi bi-clock me-1"></i> @job.CreatedAt.ToString("MMM dd")</span>
-                                <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Details</a>
+                                <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                                    <span class="text-muted small"><i class="bi bi-clock me-1"></i> @job.CreatedAt.ToString("MMM dd")</span>
+                                    <a asp-controller="JobOffer" asp-action="Details" asp-route-id="@job.Id" class="btn btn-sm btn-outline-primary rounded-pill px-3">View Details</a>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                }
             }
-        }
         </div>
     </div>
 </section>

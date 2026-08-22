@@ -42,13 +42,18 @@
                             <span asp-validation-for="Location" class="text-danger"></span>
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="SalaryMin" class="form-label fw-semibold">Min Salary ($/yr)</label>
+                            <label asp-for="SalaryMin" class="form-label fw-semibold">Min Salary (/yr)</label>
                             <input asp-for="SalaryMin" class="form-control" type="number" step="100" />
                         </div>
                         <div class="col-md-4">
-                            <label asp-for="SalaryMax" class="form-label fw-semibold">Max Salary ($/yr)</label>
+                            <label asp-for="SalaryMax" class="form-label fw-semibold">Max Salary (/yr)</label>
                             <input asp-for="SalaryMax" class="form-control" type="number" step="100" />
                         </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Currency" class="form-label fw-semibold">Salary Currency</label>
+                        <select asp-for="Currency" class="form-select" asp-items="Html.GetEnumSelectList<RecruitmentPlatform.Models.Currency>()"></select>
                     </div>
 
                     <div class="row g-3 mb-3">

@@ -81,6 +81,7 @@ namespace RecruitmentPlatform.ViewModels
 
         public decimal? SalaryMin { get; set; }
         public decimal? SalaryMax { get; set; }
+        public Currency Currency { get; set; } = Currency.USD;
         public int ExperienceRequired { get; set; } = 0;
 
         public DateTime? ExpirationDate { get; set; }
@@ -117,6 +118,7 @@ namespace RecruitmentPlatform.ViewModels
         public WorkMode WorkMode { get; set; }
         public decimal? SalaryMin { get; set; }
         public decimal? SalaryMax { get; set; }
+        public Currency Currency { get; set; } = Currency.USD;
         public int ExperienceRequired { get; set; }
         public DateTime CreatedAt { get; set; }
         public List<string> Skills { get; set; } = new List<string>();

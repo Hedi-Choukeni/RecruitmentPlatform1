@@ -128,6 +128,7 @@ namespace RecruitmentPlatform.Controllers
                 WorkMode = j.WorkMode,
                 SalaryMin = j.SalaryMin,
                 SalaryMax = j.SalaryMax,
+                Currency = j.Currency,
                 ExperienceRequired = j.ExperienceRequired,
                 CreatedAt = j.CreatedAt,
                 Skills = j.JobOfferSkills.Select(js => js.Skill?.Name ?? "").Where(s => !string.IsNullOrEmpty(s)).ToList(),
